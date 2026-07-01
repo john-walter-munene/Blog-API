@@ -1,0 +1,23 @@
+{
+  "name": "blog-api",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "server",
+    "client-view",
+    "client-editor"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace server\" \"npm run dev --workspace client-view\" \"npm run dev --workspace client-editor\"",
+    "dev:server": "npm run dev --workspace server",
+    "dev:view": "npm run dev --workspace client-view",
+    "dev:editor": "npm run dev --workspace client-editor",
+    "build": "npm run build --workspaces",
+    "build:server": "npm run build --workspace server",
+    "build:view": "npm run build --workspace client-view",
+    "build:editor": "npm run build --workspace client-editor"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}
