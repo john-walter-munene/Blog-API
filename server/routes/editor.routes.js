@@ -1,23 +1,39 @@
-// Client Editor
-// -------------
-// POST    /posts
+// editor.routes.js
+const { Router } = require("express");
+const { authenticateJWT } = require("../middleware/authentication");
+const authorizeAdmin = require("../middleware/authorizeAdmin");
+const editorController = require("../controllers/editor.controller");
 
-// GET     /posts/manage
-// GET     /posts/manage/:postId
+const editorRouter = Router();
 
-// PUT     /posts/:postId
-// DELETE  /posts/:postId
+// Protect all editor routes
+editorRouter.use(authenticateJWT);
+editorRouter.use(authorizeAdmin);
 
-// PATCH   /posts/:postId/publish
-// PATCH   /posts/:postId/unpublish
+// Posts
+editorRouter.post("/posts", editorController.createPost);
 
-// GET     /comments
-// DELETE  /comments/:commentId
+editorRouter.get("/posts/manage", editorController.getPosts);
+editorRouter.get("/posts/manage/:postId", editorController.getPostById);
 
-// POST    /categories
-// GET     /categories/manage
-// PATCH   /categories/:categoryId
-// DELETE  /categories/:categoryId
+editorRouter.patch("/posts/:postId", editorController.updatePost);
+editorRouter.delete("/posts/:postId", editorController.deletePost);
 
-// GET     /users
-// PATCH   /users/:userId/role
+editorRouter.patch("/posts/:postId/publish", editorController.publishPost);
+editorRouter.patch("/posts/:postId/unpublish", editorController.unpublishPost);
+
+// Comments
+editorRouter.get("/comments", editorController.getComments);
+editorRouter.delete("/comments/:commentId", editorController.deleteComment);
+
+// Categories
+editorRouter.post("/categories", editorController.createCategory);
+editorRouter.get("/categories/manage", editorController.getCategories);
+editorRouter.patch("/categories/:categoryId", editorController.updateCategory);
+editorRouter.delete("/categories/:categoryId", editorController.deleteCategory);
+
+// Users
+editorRouter.get("/users", editorController.getUsers);
+editorRouter.patch("/users/:userId/role", editorController.updateUserRole);
+
+module.exports = editorRouter;

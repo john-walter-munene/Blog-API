@@ -9,10 +9,7 @@ const prisma = require("../lib/prisma");
 // Local Strategy
 passport.use(
     new LocalStrategy(
-        {
-            usernameField: "email",
-            passwordField: "password",
-        },
+        { usernameField: "email", passwordField: "password", },
         async (email, password, done) => {
             try {
                 const user = await prisma.user.findUnique({ where: { email, }, });
