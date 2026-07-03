@@ -4,8 +4,10 @@ const express = require("express");
 const cors = require("cors");
 
 const { passport } = require("./middleware/authentication");
-const errorHandler = require("./middleware/erroHandler");
+const errorHandler = require("./middleware/errorHandler");
 const authRouter = require("./routes/auth.routes");
+const viewRouter = require("./routes/view.routes");
+const editorRouter = require("./routes/editor.routes");
 
 const app = express();
 
@@ -48,6 +50,8 @@ app.get("/", (req, res) =>
 
 // Authentication Routes
 app.use("/auth", authRouter);
+app.use("/view", viewRouter);
+app.use("/editor", editorRouter);
 
 // Everything else => 404
 app.use((req, res) => {
