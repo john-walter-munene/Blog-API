@@ -1,20 +1,29 @@
 // editor.controller.js
 
+const imageHandler = require("../middleware/imageHandler");
 const editorService = require("../services/editor.service");
 
 // Posts
-const createPost = async (req, res, next) => {
-    try {
-        const post = await editorService.createPost(
-            req.body,
-            req.user.id // authorId
-        );
+const createPost = [
+    imageHandler("posts").single("coverImage"),
 
-        res.status(201).json({ message: "Post created successfully.", post, });
-    } catch (error) {
-        next(error);
-    }
-};
+    async (req, res, next) => {
+        try {
+            const post = await editorService.createPost(
+                req.body,
+                req.user.id,
+                req.file,
+            );
+
+            res.status(201).json({
+                message: "Post created successfully.",
+                post,
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+];
 
 const getPosts = async (req, res, next) => {
     try {
@@ -37,19 +46,28 @@ const getPostById = async (req, res, next) => {
     }
 };
 
-const updatePost = async (req, res, next) => {
-    try {
-        const { postId, } = req.params;
-        const post = await editorService.updatePost(postId, req.body,);
+const updatePost = [
+    imageHandler("posts").single("coverImage"),
 
-        res.status(200).json({
-            message: "Post updated successfully.",
-            post,
-        });
-    } catch (error) {
-        next(error);
-    }
-};
+    async (req, res, next) => {
+        try {
+            const { postId, } = req.params;
+
+            const post = await editorService.updatePost(
+                postId,
+                req.body,
+                req.file,
+            );
+
+            res.status(200).json({
+                message: "Post updated successfully.",
+                post,
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+];
 
 const deletePost = async (req, res, next) => {
     try {
@@ -67,7 +85,10 @@ const publishPost = async (req, res, next) => {
         const { postId, } = req.params;
         const post = await editorService.publishPost(postId);
 
-        res.status(200).json({ message: "Post published successfully.", post, });
+        res.status(200).json({
+            message: "Post published successfully.",
+            post,
+        });
     } catch (error) {
         next(error);
     }
@@ -78,7 +99,10 @@ const unpublishPost = async (req, res, next) => {
         const { postId, } = req.params;
         const post = await editorService.unpublishPost(postId);
 
-        res.status(200).json({ message: "Post unpublished successfully.", post, });
+        res.status(200).json({
+            message: "Post unpublished successfully.",
+            post,
+        });
     } catch (error) {
         next(error);
     }
@@ -107,12 +131,14 @@ const deleteComment = async (req, res, next) => {
 };
 
 // Categories
-// Categories
 const createCategory = async (req, res, next) => {
     try {
         const category = await editorService.createCategory(req.body);
 
-        res.status(201).json({ message: "Category created successfully.", category, });
+        res.status(201).json({
+            message: "Category created successfully.",
+            category,
+        });
     } catch (error) {
         next(error);
     }
@@ -131,7 +157,11 @@ const getCategories = async (req, res, next) => {
 const updateCategory = async (req, res, next) => {
     try {
         const { categoryId, } = req.params;
-        const category = await editorService.updateCategory(categoryId, req.body,);
+
+        const category = await editorService.updateCategory(
+            categoryId,
+            req.body,
+        );
 
         res.status(200).json({
             message: "Category updated successfully.",
@@ -167,9 +197,16 @@ const getUsers = async (req, res, next) => {
 const updateUserRole = async (req, res, next) => {
     try {
         const { userId, } = req.params;
-        const user = await editorService.updateUserRole(userId, req.body,);
 
-        res.status(200).json({ message: "User role updated successfully.", user,});
+        const user = await editorService.updateUserRole(
+            userId,
+            req.body,
+        );
+
+        res.status(200).json({
+            message: "User role updated successfully.",
+            user,
+        });
     } catch (error) {
         next(error);
     }
