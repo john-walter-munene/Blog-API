@@ -14,6 +14,7 @@ enum Role {
 
 model User {
   id        Int      @id @default(autoincrement())
+
   email     String   @unique
   name      String?
   password  String
@@ -29,52 +30,56 @@ model User {
 }
 
 model Profile {
-  id     Int    @id @default(autoincrement())
-  bio    String?
+  id           Int    @id @default(autoincrement())
 
-  user   User   @relation(fields: [userId], references: [id])
-  userId Int    @unique
+  bio          String?
+
+  avatar       String?
+
+  user         User   @relation(fields: [userId], references: [id])
+  userId       Int    @unique
 }
 
 model Post {
-  id          Int      @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
 
-  title       String
-  content     String
+  title        String
+  content      String
 
-  published   Boolean  @default(false)
-  publishedAt DateTime?
+  coverImage   String?
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  published    Boolean  @default(false)
+  publishedAt  DateTime?
 
-  author      User     @relation(fields: [authorId], references: [id])
-  authorId    Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  comments    Comment[]
+  author        User      @relation(fields: [authorId], references: [id])
+  authorId      Int
 
-  categories  Category[]
+  comments      Comment[]
+
+  categories    Category[]
 }
 
 model Comment {
-  id        Int      @id @default(autoincrement())
+  id          Int      @id @default(autoincrement())
 
-  content   String
+  content     String
 
-  post      Post     @relation(fields: [postId], references: [id])
-  postId    Int
+  post        Post     @relation(fields: [postId], references: [id])
+  postId      Int
 
-  author    User?    @relation(fields: [authorId], references: [id])
-  authorId  Int?
+  author      User?    @relation(fields: [authorId], references: [id])
+  authorId    Int?
 
-  guestName String?
+  guestName   String?
 
-  createdAt DateTime @default(now())
+  createdAt   DateTime @default(now())
 }
 
 model Category {
-  id    Int    @id @default(autoincrement())
-  name  String @unique
-
-  posts Post[]
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  posts       Post[]
 }

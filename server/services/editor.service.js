@@ -1,21 +1,34 @@
 // editor.service.js
+
 const prisma = require("../lib/prisma");
 
 // Posts
-const createPost = async (postData, authorId) => {
-    const { title, content, categoryIds = [], } = postData;
+const createPost = async (postData, authorId, imageFile) => {
+    const {
+        title,
+        content,
+        categoryIds = [],
+    } = postData;
 
     const post = await prisma.post.create({
         data: {
             title,
             content,
 
+            imageUrl: imageFile
+                ? `/images/${imageFile.filename}`
+                : null,
+
             author: {
-                connect: { id: authorId, },
+                connect: {
+                    id: authorId,
+                },
             },
 
             categories: {
-                connect: categoryIds.map((id) => ({ id, })),
+                connect: categoryIds.map((id) => ({
+                    id,
+                })),
             },
         },
 
@@ -59,7 +72,9 @@ const getPosts = async () => {
 
 const getPostById = async (postId) => {
     const post = await prisma.post.findUnique({
-        where: { id: Number(postId), },
+        where: {
+            id: Number(postId),
+        },
 
         include: {
             author: {
@@ -73,6 +88,10 @@ const getPostById = async (postId) => {
             categories: true,
 
             comments: {
+                orderBy: {
+                    createdAt: "desc",
+                },
+
                 include: {
                     author: {
                         select: {
@@ -81,35 +100,47 @@ const getPostById = async (postId) => {
                         },
                     },
                 },
-
-                orderBy: {
-                    createdAt: "desc",
-                },
             },
         },
     });
 
-    if (!post) throw new Error("Post not found.");
+    if (!post) {
+        throw new Error("Post not found.");
+    }
 
     return post;
 };
 
-const updatePost = async (postId, postData) => {
-    const { title, content, categoryIds = [], } = postData;
+const updatePost = async (postId, postData, imageFile) => {
+    const {
+        title,
+        content,
+        categoryIds = [],
+    } = postData;
+
+    const updateData = {
+        title,
+        content,
+
+        categories: {
+            set: [],
+
+            connect: categoryIds.map((id) => ({
+                id,
+            })),
+        },
+    };
+
+    if (imageFile) {
+        updateData.imageUrl = `/images/${imageFile.filename}`;
+    }
 
     const post = await prisma.post.update({
-        where: { id: Number(postId), },
-
-        data: {
-            title,
-            content,
-
-            categories: {
-                set: [],
-
-                connect: categoryIds.map((id) => ({ id, })),
-            },
+        where: {
+            id: Number(postId),
         },
+
+        data: updateData,
 
         include: {
             author: {
@@ -129,7 +160,9 @@ const updatePost = async (postId, postData) => {
 
 const deletePost = async (postId) => {
     await prisma.post.delete({
-        where: { id: Number(postId), },
+        where: {
+            id: Number(postId),
+        },
     });
 
     return {
@@ -139,7 +172,9 @@ const deletePost = async (postId) => {
 
 const publishPost = async (postId) => {
     const post = await prisma.post.update({
-        where: { id: Number(postId), },
+        where: {
+            id: Number(postId),
+        },
 
         data: {
             published: true,
@@ -164,7 +199,9 @@ const publishPost = async (postId) => {
 
 const unpublishPost = async (postId) => {
     const post = await prisma.post.update({
-        where: { id: Number(postId), },
+        where: {
+            id: Number(postId),
+        },
 
         data: {
             published: false,
@@ -217,7 +254,9 @@ const getComments = async () => {
 
 const deleteComment = async (commentId) => {
     await prisma.comment.delete({
-        where: { id: Number(commentId), },
+        where: {
+            id: Number(commentId),
+        },
     });
 
     return {
@@ -230,7 +269,9 @@ const createCategory = async (categoryData) => {
     const { name, } = categoryData;
 
     const category = await prisma.category.create({
-        data: { name, },
+        data: {
+            name,
+        },
     });
 
     return category;
@@ -258,8 +299,13 @@ const updateCategory = async (categoryId, categoryData) => {
     const { name, } = categoryData;
 
     const category = await prisma.category.update({
-        where: { id: Number(categoryId), },
-        data: { name, },
+        where: {
+            id: Number(categoryId),
+        },
+
+        data: {
+            name,
+        },
     });
 
     return category;
@@ -267,7 +313,9 @@ const updateCategory = async (categoryId, categoryData) => {
 
 const deleteCategory = async (categoryId) => {
     await prisma.category.delete({
-        where: { id: Number(categoryId), },
+        where: {
+            id: Number(categoryId),
+        },
     });
 
     return {
@@ -299,8 +347,14 @@ const updateUserRole = async (userId, userData) => {
     const { role, } = userData;
 
     const user = await prisma.user.update({
-        where: { id: Number(userId), },
-        data: { role, },
+        where: {
+            id: Number(userId),
+        },
+
+        data: {
+            role,
+        },
+
         select: {
             id: true,
             email: true,

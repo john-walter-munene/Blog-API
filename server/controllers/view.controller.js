@@ -1,5 +1,6 @@
 // view.controller.js
 
+const imageHandler = require("../middleware/imageHandler");
 const viewService = require("../services/view.service");
 
 // Posts
@@ -45,7 +46,10 @@ const createComment = async (req, res, next) => {
             req.user.id,
         );
 
-        res.status(201).json({ message: "Comment created successfully.", comment, });
+        res.status(201).json({
+            message: "Comment created successfully.",
+            comment,
+        });
     } catch (error) {
         next(error);
     }
@@ -110,21 +114,26 @@ const getProfile = async (req, res, next) => {
     }
 };
 
-const updateProfile = async (req, res, next) => {
-    try {
-        const profile = await viewService.updateProfile(
-            req.user.id,
-            req.body,
-        );
+const updateProfile = [
+    imageHandler("avatars").single("avatar"),
 
-        res.status(200).json({
-            message: "Profile updated successfully.",
-            profile,
-        });
-    } catch (error) {
-        next(error);
-    }
-};
+    async (req, res, next) => {
+        try {
+            const profile = await viewService.updateProfile(
+                req.user.id,
+                req.body,
+                req.file,
+            );
+
+            res.status(200).json({
+                message: "Profile updated successfully.",
+                profile,
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+];
 
 module.exports = {
     // Posts

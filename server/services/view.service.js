@@ -1,5 +1,8 @@
 // view.service.js
 
+const fs = require("fs");
+const path = require("path");
+
 const prisma = require("../lib/prisma");
 
 // Posts
@@ -93,6 +96,7 @@ const getComments = async (postId) => {
 
 const createComment = async (postId, commentData, authorId) => {
     const { content, } = commentData;
+
     const comment = await prisma.comment.create({
         data: {
             content,
@@ -193,6 +197,14 @@ const getCurrentUser = async (userId) => {
             email: true,
             name: true,
             role: true,
+
+            profile: {
+                select: {
+                    bio: true,
+                    avatar: true,
+                },
+            },
+
             createdAt: true,
             updatedAt: true,
         },
@@ -207,14 +219,27 @@ const updateCurrentUser = async (userId, userData) => {
     const { name, } = userData;
 
     const user = await prisma.user.update({
-        where: { id: userId, },
-        data: { name, },
+        where: {
+            id: userId,
+        },
+
+        data: {
+            name,
+        },
 
         select: {
             id: true,
             email: true,
             name: true,
             role: true,
+
+            profile: {
+                select: {
+                    bio: true,
+                    avatar: true,
+                },
+            },
+
             createdAt: true,
             updatedAt: true,
         },
@@ -225,21 +250,58 @@ const updateCurrentUser = async (userId, userData) => {
 
 const getProfile = async (userId) => {
     const profile = await prisma.profile.findUnique({
-        where: { userId, },
+        where: {
+            userId,
+        },
     });
 
     return profile;
 };
 
-const updateProfile = async (userId, profileData) => {
+const updateProfile = async (userId, profileData, imageFile,) => {
     const { bio, } = profileData;
 
+    const existingProfile = await prisma.profile.findUnique({
+        where: {
+            userId,
+        },
+    });
+
+    let avatar;
+
+    if (imageFile) {
+        avatar = `/images/avatars/${imageFile.filename}`;
+
+        if (existingProfile?.avatar) {
+            const oldImagePath = path.join(
+                __dirname,
+                "..",
+                "public",
+                existingProfile.avatar.replace(/^\//, ""),
+            );
+
+            if (fs.existsSync(oldImagePath)) {
+                fs.unlinkSync(oldImagePath);
+            }
+        }
+    }
+
     const profile = await prisma.profile.upsert({
-        where: { userId, },
-        update: { bio, },
+        where: {
+            userId,
+        },
+
+        update: {
+            bio,
+
+            ...(avatar && {
+                avatar,
+            }),
+        },
 
         create: {
             bio,
+            avatar,
 
             user: {
                 connect: {
